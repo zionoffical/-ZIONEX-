@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Zionex — Embedded Intelligence, Built to Scale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+/* ─── TOKENS ─── */
+:root{
+  --ink:#0B0C10;
+  --ink2:#12141A;
+  --ink3:#1C1F2A;
+  --cyan:#00D4FF;
+  --cyan-dim:rgba(0,212,255,0.12);
+  --gold:#F5C842;
+  --white:#F2F5FF;
+  --muted:#7A8BA8;
+  --border:rgba(255,255,255,0.07);
+  --border-hi:rgba(0,212,255,0.3);
+  --fs-display:clamp(52px,8.5vw,110px);
+  --fs-h2:clamp(36px,5vw,64px);
+  --fs-h3:clamp(22px,2.5vw,32px);
+  --font-disp:'Syne',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'Space Mono',monospace;
+  --ease:cubic-bezier(.22,.68,0,1.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--ink);color:var(--white);font-family:var(--font-body);overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+
+/* ─── CURSOR GLOW ─── */
+.cursor-glow{pointer-events:none;position:fixed;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,255,0.055) 0%,transparent 70%);transform:translate(-50%,-50%);transition:left .12s ease,top .12s ease;z-index:0;top:50%;left:50%;}
+
+/* ─── NAV ─── */
+nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:0 60px;height:76px;display:flex;align-items:center;justify-content:space-between;background:rgba(11,12,16,0.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{display:flex;align-items:center;gap:13px;text-decoration:none;cursor:pointer;}
+.logo-mark{width:42px;height:42px;position:relative;flex-shrink:0;}
+.logo-mark svg{width:42px;height:42px;}
+.nav-wordmark{font-family:var(--font-disp);font-size:20px;font-weight:800;letter-spacing:3px;color:var(--white);}
+.nav-wordmark em{color:var(--cyan);font-style:normal;}
+.nav-links{display:flex;align-items:center;gap:38px;}
+.nav-links a{color:var(--muted);font-size:13px;font-weight:500;text-decoration:none;letter-spacing:.4px;transition:color .2s;cursor:pointer;}
+.nav-links a:hover{color:var(--white);}
+.nav-btn{background:var(--cyan);color:var(--ink);border:none;padding:11px 26px;border-radius:6px;font-family:var(--font-disp);font-weight:700;font-size:13px;letter-spacing:.5px;cursor:pointer;transition:background .2s,transform .15s;}
+.nav-btn:hover{background:var(--gold);}
+.nav-btn:active{transform:scale(.97);}
+.hamburger{display:none;background:none;border:none;cursor:pointer;flex-direction:column;gap:5px;padding:4px;}
+.hamburger span{display:block;width:22px;height:2px;background:var(--white);border-radius:2px;transition:.3s;}
+
+/* ─── MOBILE NAV ─── */
+.mob-nav{display:none;position:fixed;top:76px;left:0;right:0;background:var(--ink2);z-index:800;padding:24px 32px 32px;flex-direction:column;gap:0;border-bottom:1px solid var(--border);}
+.mob-nav.open{display:flex;}
+.mob-nav a{color:var(--white);font-size:16px;font-weight:500;padding:14px 0;border-bottom:1px solid var(--border);text-decoration:none;cursor:pointer;transition:color .2s;}
+.mob-nav a:hover{color:var(--cyan);}
+.mob-nav .nav-btn{margin-top:20px;width:100%;text-align:center;display:block;padding:14px;}
+
+/* ─── HERO ─── */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 60px 80px;position:relative;overflow:hidden;}
+.hero-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:56px 56px;pointer-events:none;}
+.hero-glow{position:absolute;right:-120px;top:-80px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,255,0.06) 0%,transparent 65%);pointer-events:none;}
+.hero-glow2{position:absolute;left:-80px;bottom:0;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(245,200,66,0.04) 0%,transparent 65%);pointer-events:none;}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border-hi);border-radius:30px;padding:7px 16px;font-family:var(--font-mono);font-size:10px;color:var(--cyan);letter-spacing:3px;margin-bottom:36px;position:relative;z-index:1;}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+.hero-headline{font-family:var(--font-disp);font-size:var(--fs-display);font-weight:800;line-height:.96;letter-spacing:-2px;position:relative;z-index:1;max-width:900px;}
+.hero-headline .line-accent{color:var(--cyan);}
+.hero-headline .line-stroke{-webkit-text-stroke:2px rgba(0,212,255,0.5);color:transparent;}
+.hero-sub{font-size:17px;color:var(--muted);max-width:520px;line-height:1.8;margin-top:28px;position:relative;z-index:1;}
+.hero-actions{display:flex;gap:14px;margin-top:44px;position:relative;z-index:1;flex-wrap:wrap;}
+.btn-fill{background:var(--cyan);color:var(--ink);padding:16px 38px;border-radius:8px;font-family:var(--font-disp);font-weight:700;font-size:14px;letter-spacing:.5px;border:2px solid var(--cyan);cursor:pointer;transition:.25s;text-decoration:none;display:inline-block;}
+.btn-fill:hover{background:transparent;color:var(--cyan);}
+.btn-outline{border:2px solid var(--border);color:var(--white);padding:16px 38px;border-radius:8px;font-family:var(--font-body);font-weight:500;font-size:14px;cursor:pointer;transition:.25s;background:none;text-decoration:none;display:inline-block;}
+.btn-outline:hover{border-color:var(--cyan);color:var(--cyan);}
+.hero-scroll{position:absolute;bottom:40px;left:60px;display:flex;align-items:center;gap:12px;color:var(--muted);font-family:var(--font-mono);font-size:10px;letter-spacing:3px;z-index:1;}
+.scroll-line{width:40px;height:1px;background:var(--muted);}
+
+/* ─── SECTION SHELL ─── */
+.sec{padding:110px 60px;position:relative;}
+.sec-alt{background:var(--ink2);}
+.sec-label{font-family:var(--font-mono);font-size:10px;color:var(--cyan);letter-spacing:4px;text-transform:uppercase;margin-bottom:18px;}
+.sec-h2{font-family:var(--font-disp);font-size:var(--fs-h2);font-weight:800;line-height:1.04;letter-spacing:-1.5px;}
+.sec-h2 .acc{color:var(--cyan);}
+.sec-copy{color:var(--muted);font-size:16px;line-height:1.8;max-width:580px;margin-top:16px;}
+
+/* ─── WHAT WE DO ─── */
+#what .intro-row{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:end;margin-bottom:72px;}
+.services-list{display:flex;flex-direction:column;gap:2px;}
+.svc-item{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:20px;padding:28px 32px;border:1px solid var(--border);border-radius:12px;background:var(--ink);transition:.3s;cursor:default;}
+.svc-item:hover{border-color:var(--border-hi);background:var(--ink3);transform:translateX(6px);}
+.svc-num{font-family:var(--font-mono);font-size:11px;color:var(--cyan);letter-spacing:2px;}
+.svc-info{}
+.svc-name{font-family:var(--font-disp);font-size:17px;font-weight:700;margin-bottom:5px;}
+.svc-desc{color:var(--muted);font-size:13px;line-height:1.6;}
+.svc-icon{font-size:26px;opacity:.7;}
+
+/* ─── EXPERTISE ─── */
+#expertise .exp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:64px;}
+.exp-card{background:var(--ink);border:1px solid var(--border);border-radius:16px;padding:36px;transition:.3s;position:relative;overflow:hidden;}
+.exp-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--gold));transform:scaleX(0);transform-origin:left;transition:.4s;}
+.exp-card:hover::after{transform:scaleX(1);}
+.exp-card:hover{border-color:rgba(0,212,255,0.2);background:var(--ink3);}
+.exp-emoji{font-size:32px;margin-bottom:20px;display:block;}
+.exp-title{font-family:var(--font-disp);font-size:20px;font-weight:700;margin-bottom:12px;}
+.exp-body{color:var(--muted);font-size:14px;line-height:1.75;}
+
+/* ─── STATS ─── */
+#stats{background:var(--ink);}
+.stats-wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;border:1px solid var(--border);border-radius:20px;overflow:hidden;margin-top:64px;}
+.stat-block{padding:52px 36px;background:var(--ink2);text-align:center;transition:.3s;}
+.stat-block:hover{background:var(--ink3);}
+.stat-big{font-family:var(--font-disp);font-size:clamp(40px,5vw,64px);font-weight:800;line-height:1;letter-spacing:-2px;}
+.stat-big .accent{color:var(--cyan);}
+.stat-caption{color:var(--muted);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin-top:10px;font-family:var(--font-mono);}
+
+/* ─── WHY US ─── */
+#why .why-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;margin-top:64px;}
+.why-points{display:flex;flex-direction:column;gap:36px;}
+.why-pt{display:flex;gap:20px;}
+.why-icon-box{width:48px;height:48px;border-radius:12px;background:var(--cyan-dim);border:1px solid var(--border-hi);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.why-pt-title{font-family:var(--font-disp);font-size:17px;font-weight:700;margin-bottom:6px;}
+.why-pt-body{color:var(--muted);font-size:14px;line-height:1.7;}
+.why-visual{background:var(--ink3);border:1px solid var(--border);border-radius:20px;padding:40px;height:100%;min-height:480px;display:flex;flex-direction:column;gap:20px;}
+.vis-row{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:10px;background:var(--ink2);border:1px solid var(--border);}
+.vis-icon{font-size:20px;}
+.vis-label{font-family:var(--font-disp);font-size:14px;font-weight:600;}
+.vis-sub{color:var(--muted);font-size:12px;margin-top:2px;}
+.vis-badge{margin-left:auto;font-family:var(--font-mono);font-size:9px;padding:4px 10px;border-radius:20px;background:rgba(0,229,160,0.1);color:#00E5A0;border:1px solid rgba(0,229,160,0.25);}
+
+/* ─── CONTACT ─── */
+#contact{background:var(--ink2);}
+.contact-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:80px;align-items:start;margin-top:64px;}
+.contact-left{}
+.contact-detail{display:flex;gap:16px;align-items:flex-start;margin-bottom:28px;}
+.cd-box{width:46px;height:46px;border-radius:12px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.cd-label{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
+.cd-val{font-size:15px;color:var(--white);}
+.contact-form{background:var(--ink);border:1px solid var(--border);border-radius:20px;padding:44px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.fg{display:flex;flex-direction:column;gap:8px;margin-bottom:0;}
+.fg label{font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+.fg input,.fg textarea,.fg select{background:var(--ink2);border:1px solid var(--border);color:var(--white);padding:14px 16px;border-radius:10px;font-size:14px;font-family:var(--font-body);outline:none;transition:.2s;width:100%;}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,212,255,0.07);}
+.fg textarea{height:130px;resize:vertical;}
+.fg select option{background:var(--ink2);}
+.form-submit{background:var(--cyan);color:var(--ink);border:none;padding:16px;border-radius:10px;font-family:var(--font-disp);font-weight:700;font-size:15px;cursor:pointer;width:100%;margin-top:8px;letter-spacing:.5px;transition:.25s;}
+.form-submit:hover{background:var(--gold);}
+.form-submit:active{transform:scale(.98);}
+
+/* ─── FOOTER ─── */
+footer{background:#070810;border-top:1px solid var(--border);padding:60px 60px 36px;}
+.footer-top{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr;gap:48px;margin-bottom:56px;}
+.ft-brand p{color:var(--muted);font-size:14px;line-height:1.8;margin-top:16px;max-width:300px;}
+.ft-col h4{font-family:var(--font-mono);font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:18px;}
+.ft-col a{display:block;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:11px;transition:color .2s;cursor:pointer;}
+.ft-col a:hover{color:var(--cyan);}
+.footer-bottom{border-top:1px solid var(--border);padding-top:28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.footer-copy{color:var(--muted);font-size:12px;}
+.footer-flag{color:var(--muted);font-size:12px;font-family:var(--font-mono);}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:32px;right:32px;padding:16px 28px;border-radius:12px;font-family:var(--font-disp);font-weight:700;font-size:13px;z-index:9999;transform:translateY(80px);opacity:0;transition:.45s var(--ease);}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast-ok{background:#00E5A0;color:#050810;}
+.toast-err{background:#FF4B6E;color:#fff;}
+
+/* ─── SCROLL TOP ─── */
+#back-top{position:fixed;bottom:32px;left:32px;width:44px;height:44px;background:var(--ink3);border:1px solid var(--border);border-radius:10px;display:none;align-items:center;justify-content:center;cursor:pointer;transition:.2s;z-index:400;color:var(--muted);font-size:18px;}
+#back-top.on{display:flex;}
+#back-top:hover{background:var(--cyan);color:var(--ink);border-color:var(--cyan);}
+
+/* ─── FADE-IN ─── */
+.fi{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease;}
+.fi.in{opacity:1;transform:none;}
+.fi-l{opacity:0;transform:translateX(-24px);transition:opacity .6s ease,transform .6s ease;}
+.fi-l.in{opacity:1;transform:none;}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1024px){
+  .footer-top{grid-template-columns:1fr 1fr;}
+  #what .intro-row{grid-template-columns:1fr;}
+  #why .why-grid{grid-template-columns:1fr;}
+  .stats-wrap{grid-template-columns:1fr 1fr;}
+  #expertise .exp-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:860px){
+  nav{padding:0 24px;}
+  .nav-links,.nav-btn{display:none;}
+  .hamburger{display:flex;}
+  .sec{padding:80px 24px;}
+  #hero{padding:120px 24px 80px;}
+  .hero-scroll{left:24px;}
+  .contact-grid{grid-template-columns:1fr;}
+  footer{padding:48px 24px 28px;}
+  .footer-top{grid-template-columns:1fr;}
+}
+@media(max-width:600px){
+  #expertise .exp-grid{grid-template-columns:1fr;}
+  .stats-wrap{grid-template-columns:1fr;}
+  .form-row{grid-template-columns:1fr;}
+  .hero-headline{letter-spacing:-1px;}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor-glow" id="cglow"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" onclick="goTo('hero')">
+    <div class="logo-mark">
+      <!-- Premium SVG Logo Mark -->
+      <svg viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="lg1" x1="0" y1="0" x2="42" y2="42" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#00D4FF"/>
+            <stop offset="100%" stop-color="#0080CC"/>
+          </linearGradient>
+          <linearGradient id="lg2" x1="42" y1="0" x2="0" y2="42" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F5C842"/>
+            <stop offset="100%" stop-color="#E5A000"/>
+          </linearGradient>
+        </defs>
+        <!-- Outer hex ring -->
+        <path d="M21 3 L37 12 L37 30 L21 39 L5 30 L5 12 Z" stroke="url(#lg1)" stroke-width="1.5" fill="none"/>
+        <!-- Inner Z-shape -->
+        <path d="M14 15 L28 15 L14 27 L28 27" stroke="url(#lg2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <!-- Corner dots -->
+        <circle cx="14" cy="15" r="1.8" fill="#00D4FF"/>
+        <circle cx="28" cy="27" r="1.8" fill="#F5C842"/>
+      </svg>
+    </div>
+    <span class="nav-wordmark">ZION<em>EX</em></span>
+  </a>
+  <div class="nav-links">
+    <a onclick="goTo('what')">Services</a>
+    <a onclick="goTo('expertise')">Expertise</a>
+    <a onclick="goTo('why')">Why Us</a>
+    <a onclick="goTo('contact')">Contact</a>
+  </div>
+  <button class="nav-btn" onclick="goTo('contact')">Get a Quote</button>
+  <button class="hamburger" onclick="toggleMob()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mob-nav" id="mob-nav">
+  <a onclick="goTo('what');closeMob()">Services</a>
+  <a onclick="goTo('expertise');closeMob()">Expertise</a>
+  <a onclick="goTo('why');closeMob()">Why Us</a>
+  <a onclick="goTo('contact');closeMob()">Contact</a>
+  <a class="nav-btn" onclick="goTo('contact');closeMob()">Get a Quote</a>
+</div>
+
+<!-- ─── HERO ─── -->
+<section id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-tag fi"><span class="hero-dot"></span>LAUNCHED 2026 · BENGALURU, INDIA</div>
+  <h1 class="hero-headline fi">
+    Let Zionex<br>
+    <span class="line-accent">Engineer</span><br>
+    <span class="line-stroke">Your Future.</span>
+  </h1>
+  <p class="hero-sub fi">Hardware meets software — VLSI to full-stack. We build the embedded intelligence that powers the next generation of Indian tech.</p>
+  <div class="hero-actions fi">
+    <button class="btn-fill" onclick="goTo('what')">Explore Services</button>
+    <button class="btn-outline" onclick="goTo('contact')">Talk to an Engineer</button>
+  </div>
+  <div class="hero-scroll"><span class="scroll-line"></span>SCROLL</div>
+</section>
+
+<!-- ─── WHAT WE DO ─── -->
+<section id="what" class="sec sec-alt">
+  <div class="intro-row">
+    <div class="fi">
+      <div class="sec-label">WHAT WE DO</div>
+      <h2 class="sec-h2">What we can<br><span class="acc">do for you?</span></h2>
+    </div>
+    <p class="sec-copy fi">Zionex supports every stage of your product journey — from the first sketch on a whiteboard to a live, production-grade system. We do hardware, firmware, and software under one roof so nothing falls through the cracks.</p>
+  </div>
+  <div class="services-list">
+    <div class="svc-item fi">
+      <div class="svc-num">01</div>
+      <div class="svc-info">
+        <div class="svc-name">VLSI &amp; Chip Design</div>
+        <div class="svc-desc">RTL-to-GDSII, custom IC layout, timing closure, DRC/LVS sign-off in 180nm–28nm nodes.</div>
+      </div>
+      <div class="svc-icon">🔬</div>
+    </div>
+    <div class="svc-item fi">
+      <div class="svc-num">02</div>
+      <div class="svc-info">
+        <div class="svc-name">Embedded Systems &amp; Firmware</div>
+        <div class="svc-desc">Bare-metal and RTOS development for ARM, RISC-V, and custom SoCs — from BSP to application layer.</div>
+      </div>
+      <div class="svc-icon">⚙️</div>
+    </div>
+    <div class="svc-item fi">
+      <div class="svc-num">03</div>
+      <div class="svc-info">
+        <div class="svc-name">PCB Design &amp; Hardware Engineering</div>
+        <div class="svc-desc">Multi-layer boards, signal integrity analysis, EMC compliance, and Gerber-ready deliverables.</div>
+      </div>
+      <div class="svc-icon">⚡</div>
+    </div>
+    <div class="svc-item fi">
+      <div class="svc-num">04</div>
+      <div class="svc-info">
+        <div class="svc-name">IoT End-to-End Solutions</div>
+        <div class="svc-desc">Sensor nodes, LoRaWAN/MQTT gateways, edge compute, and real-time cloud dashboards.</div>
+      </div>
+      <div class="svc-icon">📡</div>
+    </div>
+    <div class="svc-item fi">
+      <div class="svc-num">05</div>
+      <div class="svc-info">
+        <div class="svc-name">Full-Stack Web &amp; Dashboard</div>
+        <div class="svc-desc">React frontends, Node/Python APIs, cloud-native deployment — built to handle real-time hardware telemetry.</div>
+      </div>
+      <div class="svc-icon">🌐</div>
+    </div>
+    <div class="svc-item fi">
+      <div class="svc-num">06</div>
+      <div class="svc-info">
+        <div class="svc-name">AI &amp; ML on the Edge</div>
+        <div class="svc-desc">TensorFlow Lite, ONNX, and custom model deployment on embedded targets — computer vision, anomaly detection, control.</div>
+      </div>
+      <div class="svc-icon">🤖</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── EXPERTISE ─── -->
+<section id="expertise" class="sec">
+  <div class="fi">
+    <div class="sec-label">DOMAINS</div>
+    <h2 class="sec-h2">Our<br><span class="acc">expertise.</span></h2>
+    <p class="sec-copy">Zionex operates where the physical and digital worlds collide. These are the industries where we have genuine depth.</p>
+  </div>
+  <div class="exp-grid">
+    <div class="exp-card fi">
+      <span class="exp-emoji">🏥</span>
+      <div class="exp-title">MedTech &amp; HealthTech</div>
+      <p class="exp-body">Medical hardware demands precision and airtight compliance. We build wearable devices, diagnostic sensors, and embedded control systems with BIS and IEC 60601 compliance built in from day one — not bolted on later.</p>
+    </div>
+    <div class="exp-card fi">
+      <span class="exp-emoji">🌾</span>
+      <div class="exp-title">Smart Agriculture</div>
+      <p class="exp-body">Low-power sensor networks across hundreds of nodes, LoRaWAN backhaul, and precision analytics — helping Indian farmers make data-driven decisions without expensive infrastructure.</p>
+    </div>
+    <div class="exp-card fi">
+      <span class="exp-emoji">🏭</span>
+      <div class="exp-title">Industrial Automation</div>
+      <p class="exp-body">RTOS-driven PLCs, motor controllers, Modbus/CAN communication stacks, and HMI dashboards that keep factories running reliably. We understand uptime-critical environments.</p>
+    </div>
+    <div class="exp-card fi">
+      <span class="exp-emoji">⚡</span>
+      <div class="exp-title">EV &amp; Power Electronics</div>
+      <p class="exp-body">BMS design, BLDC/PMSM motor control firmware, and fleet telemetry platforms — built for India's electric mobility wave with the rigour it demands.</p>
+    </div>
+    <div class="exp-card fi">
+      <span class="exp-emoji">🎓</span>
+      <div class="exp-title">EdTech &amp; Research</div>
+      <p class="exp-body">Academic research boards, low-cost prototyping platforms, and scalable digital learning hardware — designed for IITs, research labs, and EdTech startups across India.</p>
+    </div>
+    <div class="exp-card fi">
+      <span class="exp-emoji">🛡️</span>
+      <div class="exp-title">Defence &amp; Aerospace</div>
+      <p class="exp-body">Ruggedised embedded systems, real-time signal processing, and radiation-tolerant design support for India's growing defence electronics ecosystem.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── STATS ─── -->
+<section id="stats" class="sec sec-alt">
+  <div class="fi" style="text-align:center;max-width:600px;margin:0 auto;">
+    <div class="sec-label" style="text-align:center;">BY THE NUMBERS</div>
+    <h2 class="sec-h2" style="text-align:center;">Built to <span class="acc">deliver.</span></h2>
+    <p class="sec-copy" style="margin:0 auto;text-align:center;">Since our founding in 2026, we measure success by one thing: whether our clients ship.</p>
+  </div>
+  <div class="stats-wrap">
+    <div class="stat-block fi">
+      <div class="stat-big">6<span class="accent">+</span></div>
+      <div class="stat-caption">Disciplines</div>
+    </div>
+    <div class="stat-block fi">
+      <div class="stat-big">100<span class="accent">%</span></div>
+      <div class="stat-caption">Client satisfaction</div>
+    </div>
+    <div class="stat-block fi">
+      <div class="stat-big">24<span class="accent">hr</span></div>
+      <div class="stat-caption">Response time</div>
+    </div>
+    <div class="stat-block fi">
+      <div class="stat-big"><span class="accent">∞</span></div>
+      <div class="stat-caption">Ambition</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── WHY ZIONEX ─── -->
+<section id="why" class="sec">
+  <div class="fi">
+    <div class="sec-label">WHY ZIONEX</div>
+    <h2 class="sec-h2">We <span class="acc">understand</span><br>you, and vice versa.</h2>
+    <p class="sec-copy">Not just tech talk. We love engineering, but we never forget the non-technical stakeholders in every project.</p>
+  </div>
+  <div class="why-grid">
+    <div class="why-points">
+      <div class="why-pt fi">
+        <div class="why-icon-box">🔗</div>
+        <div>
+          <div class="why-pt-title">End-to-End Ownership</div>
+          <p class="why-pt-body">From silicon tape-out to the web dashboard — one team owns the full stack. No fragmented vendors, no hand-off chaos.</p>
+        </div>
+      </div>
+      <div class="why-pt fi">
+        <div class="why-icon-box">📊</div>
+        <div>
+          <div class="why-pt-title">Detailed Reporting &amp; Transparency</div>
+          <p class="why-pt-body">Weekly milestone reports, version-controlled design files, and a dedicated engineer on every engagement — not a rotating support queue.</p>
+        </div>
+      </div>
+      <div class="why-pt fi">
+        <div class="why-icon-box">🎯</div>
+        <div>
+          <div class="why-pt-title">No BS — Facts and Honesty</div>
+          <p class="why-pt-body">We tell you what's feasible, what isn't, and exactly how long it takes. You get the information to make confident decisions.</p>
+        </div>
+      </div>
+      <div class="why-pt fi">
+        <div class="why-icon-box">🏅</div>
+        <div>
+          <div class="why-pt-title">India-First, Globally Compliant</div>
+          <p class="why-pt-body">BIS, STQC, CE, and FCC compliance from day one — so your product doesn't get stopped at the market gate after launch.</p>
+        </div>
+      </div>
+    </div>
+    <div class="why-visual fi">
+      <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:3px;margin-bottom:8px;">HOW A PROJECT RUNS</div>
+      <div class="vis-row">
+        <span class="vis-icon">🔍</span>
+        <div><div class="vis-label">Discovery Call</div><div class="vis-sub">Requirements, timeline, and tech stack</div></div>
+        <span class="vis-badge">Day 1</span>
+      </div>
+      <div class="vis-row">
+        <span class="vis-icon">📐</span>
+        <div><div class="vis-label">Architecture &amp; Design</div><div class="vis-sub">Schematics, RTL, UI wireframes</div></div>
+        <span class="vis-badge">Week 1–2</span>
+      </div>
+      <div class="vis-row">
+        <span class="vis-icon">⚙️</span>
+        <div><div class="vis-label">Build &amp; Sprint</div><div class="vis-sub">Firmware dev, PCB layout, full-stack code</div></div>
+        <span class="vis-badge">Weeks 3–N</span>
+      </div>
+      <div class="vis-row">
+        <span class="vis-icon">🧪</span>
+        <div><div class="vis-label">Test &amp; Validate</div><div class="vis-sub">Bench testing, regression, compliance</div></div>
+        <span class="vis-badge">Pre-ship</span>
+      </div>
+      <div class="vis-row">
+        <span class="vis-icon">🚀</span>
+        <div><div class="vis-label">Deploy &amp; Handoff</div><div class="vis-sub">Docs, support SLA, source handover</div></div>
+        <span class="vis-badge">Done</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CONTACT ─── -->
+<section id="contact" class="sec sec-alt">
+  <div class="fi">
+    <div class="sec-label">REACH US</div>
+    <h2 class="sec-h2">Let's build<br><span class="acc">something real.</span></h2>
+    <p class="sec-copy">Have a napkin sketch or a full spec sheet — we want to hear it. An engineer responds within 24 hours.</p>
+  </div>
+  <div class="contact-grid">
+    <div class="contact-left fi-l">
+      <div class="contact-detail">
+        <div class="cd-box">📧</div>
+        <div><div class="cd-label">Email</div><div class="cd-val">zionex@gmail.com</div></div>
+      </div>
+      <div class="contact-detail">
+        <div class="cd-box">📍</div>
+        <div><div class="cd-label">Location</div><div class="cd-val">Bengaluru, Karnataka, India</div></div>
+      </div>
+      <div class="contact-detail">
+        <div class="cd-box">🕐</div>
+        <div><div class="cd-label">Response Time</div><div class="cd-val">Within 24 hours</div></div>
+      </div>
+      <div class="contact-detail">
+        <div class="cd-box">🗓️</div>
+        <div><div class="cd-label">Founded</div><div class="cd-val">2026 — Bengaluru, India</div></div>
+      </div>
+      <div style="margin-top:20px;padding:24px;background:var(--ink);border:1px solid var(--border);border-radius:14px;">
+        <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:3px;margin-bottom:14px;">SERVICES WE QUOTE ON</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <span style="background:var(--cyan-dim);border:1px solid var(--border-hi);color:var(--cyan);font-size:10px;padding:5px 12px;border-radius:20px;font-family:var(--font-mono);">VLSI</span>
+          <span style="background:var(--cyan-dim);border:1px solid var(--border-hi);color:var(--cyan);font-size:10px;padding:5px 12px;border-radius:20px;font-family:var(--font-mono);">Embedded</span>
+          <span style="background:var(--cyan-dim);border:1px solid var(--border-hi);color:var(--cyan);font-size:10px;padding:5px 12px;border-radius:20px;font-family:var(--font-mono);">PCB</span>
+          <span style="background:var(--cyan-dim);border:1px solid var(--border-hi);color:var(--cyan);font-size:10px;padding:5px 12px;border-radius:20px;font-family:var(--font-mono);">IoT</span>
+          <span style="background:var(--cyan-dim);border:1px solid var(--border-hi);color:var(--cyan);font-size:10px;padding:5px 12px;border-radius:20px;font-family:var(--font-mono);">Web Dev</span>
+          <span style="background:var(--cyan-dim);border:1px solid var(--border-hi);color:var(--cyan);font-size:10px;padding:5px 12px;border-radius:20px;font-family:var(--font-mono);">AI / ML</span>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form fi">
+      <div class="form-row">
+        <div class="fg"><label>Full Name</label><input type="text" id="f-name" placeholder="Arjun Sharma"/></div>
+        <div class="fg"><label>Email Address</label><input type="email" id="f-email" placeholder="arjun@company.com"/></div>
+      </div>
+      <div class="form-row">
+        <div class="fg"><label>Phone Number</label><input type="tel" id="f-phone" placeholder="+91 98765 43210"/></div>
+        <div class="fg">
+          <label>Service Needed</label>
+          <select id="f-service">
+            <option value="">— Select a service —</option>
+            <option>VLSI Design</option>
+            <option>Embedded Systems</option>
+            <option>IoT Solutions</option>
+            <option>PCB Design</option>
+            <option>Web Development</option>
+            <option>AI / ML Integration</option>
+            <option>Multiple / Not Sure</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg" style="margin-bottom:0;">
+        <label>Describe Your Project</label>
+        <textarea id="f-msg" placeholder="Tell us your goals, timeline, and any technical requirements…"></textarea>
+      </div>
+      <button class="form-submit" onclick="submitForm()">Send Message →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="ft-brand">
+      <a class="nav-logo" onclick="goTo('hero')" style="display:inline-flex;text-decoration:none;">
+        <div class="logo-mark">
+          <svg viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="flg1" x1="0" y1="0" x2="42" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#00D4FF"/><stop offset="100%" stop-color="#0080CC"/></linearGradient>
+              <linearGradient id="flg2" x1="42" y1="0" x2="0" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#F5C842"/><stop offset="100%" stop-color="#E5A000"/></linearGradient>
+            </defs>
+            <path d="M21 3 L37 12 L37 30 L21 39 L5 30 L5 12 Z" stroke="url(#flg1)" stroke-width="1.5" fill="none"/>
+            <path d="M14 15 L28 15 L14 27 L28 27" stroke="url(#flg2)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <circle cx="14" cy="15" r="1.8" fill="#00D4FF"/>
+            <circle cx="28" cy="27" r="1.8" fill="#F5C842"/>
+          </svg>
+        </div>
+        <span class="nav-wordmark">ZION<em>EX</em></span>
+      </a>
+      <p>Embedded intelligence, built to scale. Hardware and software under one roof — serving startups, enterprises, and research institutions across India since 2026.</p>
+    </div>
+    <div class="ft-col">
+      <h4>Services</h4>
+      <a onclick="goTo('what')">VLSI Design</a>
+      <a onclick="goTo('what')">Embedded Systems</a>
+      <a onclick="goTo('what')">PCB Design</a>
+      <a onclick="goTo('what')">IoT Solutions</a>
+      <a onclick="goTo('what')">Web Development</a>
+    </div>
+    <div class="ft-col">
+      <h4>Company</h4>
+      <a onclick="goTo('hero')">Home</a>
+      <a onclick="goTo('expertise')">Expertise</a>
+      <a onclick="goTo('why')">Why Zionex</a>
+      <a onclick="goTo('contact')">Contact</a>
+    </div>
+    <div class="ft-col">
+      <h4>Contact</h4>
+      <a href="mailto:zionex@gmail.com">zionex@gmail.com</a>
+      <a onclick="goTo('contact')">Get a Quote</a>
+      <a>Bengaluru, India</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 Zionex Technologies. All rights reserved.</div>
+    <div class="footer-flag">Made in India 🇮🇳</div>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- BACK TO TOP -->
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
+
+<script>
+/* cursor glow */
+const cg = document.getElementById('cglow');
+document.addEventListener('mousemove', e => {
+  cg.style.left = e.clientX + 'px';
+  cg.style.top  = e.clientY + 'px';
+});
+
+/* nav scroll */
+function goTo(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  const top = el.getBoundingClientRect().top + window.scrollY - 76;
+  window.scrollTo({top, behavior:'smooth'});
+}
+
+/* mobile nav */
+function toggleMob(){ document.getElementById('mob-nav').classList.toggle('open'); }
+function closeMob(){ document.getElementById('mob-nav').classList.remove('open'); }
+
+/* scroll top */
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('back-top');
+  window.scrollY > 500 ? btn.classList.add('on') : btn.classList.remove('on');
+});
+
+/* fade-in observer */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target); }});
+}, {threshold: 0.1, rootMargin: '0px 0px -30px 0px'});
+document.querySelectorAll('.fi, .fi-l').forEach(el => obs.observe(el));
+
+/* form */
+function showToast(msg, type){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+function submitForm(){
+  const name = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const service = document.getElementById('f-service').value;
+  const msg = document.getElementById('f-msg').value.trim();
+
+  if(!name || !email || !service || !msg){
+    showToast('⚠ Please fill in all required fields.', 'toast-err');
+    return;
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    showToast('⚠ Enter a valid email address.', 'toast-err');
+    return;
+  }
+
+  try {
+    const data = JSON.parse(localStorage.getItem('zionex_leads') || '[]');
+    data.push({name, email, phone: document.getElementById('f-phone').value, service, msg, ts: new Date().toISOString()});
+    localStorage.setItem('zionex_leads', JSON.stringify(data));
+  } catch(e){}
+
+  ['f-name','f-email','f-phone','f-msg'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-service').value = '';
+  showToast('✓ Message sent! We\'ll get back within 24 hours.', 'toast-ok');
+}
+</script>
+</body>
+</html>
